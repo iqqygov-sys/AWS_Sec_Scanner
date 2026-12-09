@@ -15,3 +15,6 @@ variable "project_name" {
     default     = "sec-scanner"
     description = "Name prefix for all infrastucture resources"
 }
+
+# Trigger initial CI/CD pipeline verification
+# trigger
