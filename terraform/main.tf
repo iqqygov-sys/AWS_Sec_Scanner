@@ -1,35 +1,35 @@
 terraform {
-    required_version    =">=1.5.0"
+  required_version = ">=1.5.0"
 
 
-backend "s3" {
-    bucket      = "sec-scanner-tfstate-iqqyfreeproj"
-    key         = "prod_terraform.tfstate"
-    region      = "us-east-1"
+  backend "s3" {
+    bucket         = "sec-scanner-tfstate-iqqyfreeproj"
+    key            = "prod_terraform.tfstate"
+    region         = "us-east-1"
     dynamodb_table = "sec-scanner-tflocks"
-    encrypt     = true
-}
+    encrypt        = true
+  }
 
-required_providers {
+  required_providers {
     aws = {
-        source = "hashicorp/aws"
-        version = "~>5.0"
+      source  = "hashicorp/aws"
+      version = "~>5.0"
     }
     archive = {
-        source = "hashicorp/archive"
-        version = "~>2.4"
+      source  = "hashicorp/archive"
+      version = "~>2.4"
     }
-}
+  }
 }
 
-provider "aws' {
-    region = vae.aws_region
+provider "aws" {
+  region = var.aws_region
 
-default_tags {
+  default_tags {
     tags = {
-        Projecy = var.project_name
-        Environment = var.environment
-        ManagedBy = "Terraform"
+      Project     = var.project_name
+      Environment = var.environment
+      ManagedBy   = "Terraform"
     }
-}
+  }
 }

@@ -10,7 +10,7 @@ resource "aws_s3_bucket" "frontend" {
 resource "aws_s3_bucket_public_access_block" "frontend_block_public" {
   bucket = aws_s3_bucket.frontend.id
 
-block_public_acls       = true
+  block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
@@ -29,45 +29,45 @@ resource "aws_cloudfront_distribution" "cdn" {
   default_root_object = "index.html"
   price_class         = "PriceClass_100"
 
-origin {
+  origin {
     domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
     origin_access_control_id = aws_cloudfront_origin_access_control.oac.id
     origin_id                = "S3Origin"
   }
 
-default_cache_behavior {
+  default_cache_behavior {
     allowed_methods  = ["GET", "HEAD"]
     cached_methods   = ["GET", "HEAD"]
     target_origin_id = "S3Origin"
 
-forwarded_values {
+    forwarded_values {
       query_string = false
       cookies { forward = "none" }
     }
 
-viewer_protocol_policy = "redirect-to-https"
+    viewer_protocol_policy = "redirect-to-https"
     min_ttl                = 0
     default_ttl            = 3600
     max_ttl                = 86400
   }
 
-custom_error_response {
+  custom_error_response {
     error_code         = 404
     response_code      = 200
     response_page_path = "/index.html"
   }
 
-restrictions {
+  restrictions {
     geo_restriction { restriction_type = "none" }
   }
 
-viewer_certificate { cloudfront_default_certificate = true }
+  viewer_certificate { cloudfront_default_certificate = true }
 }
 
 resource "aws_s3_bucket_policy" "frontend_policy" {
   bucket = aws_s3_bucket.frontend.id
 
-policy = jsonencode({
+  policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Sid       = "AllowCloudFrontServicePrincipalReadOnly"

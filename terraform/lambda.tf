@@ -7,7 +7,7 @@ data "archive_file" "lambda_zip" {
 resource "aws_iam_role" "lambda_exec" {
   name = "${var.project_name}-lambda-exec-role-${var.environment}"
 
-assume_role_policy = jsonencode({
+  assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Action    = "sts:AssumeRole"
@@ -21,7 +21,7 @@ resource "aws_iam_policy" "lambda_policy" {
   name        = "${var.project_name}-lambda-policy-${var.environment}"
   description = "Grant Lambda permissions for CloudWatch logs and DynamoDB access"
 
-policy = jsonencode({
+  policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
@@ -30,8 +30,8 @@ policy = jsonencode({
         Resource = "arn:aws:logs:*:*:*"
       },
       {
-        Effect   = "Allow"
-        Action   = ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan"]
+        Effect = "Allow"
+        Action = ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan"]
         Resource = [
           aws_dynamodb_table.scan_results.arn,
           "${aws_dynamodb_table.scan_results.arn}/index/*"
@@ -57,7 +57,7 @@ resource "aws_lambda_function" "scanner_api" {
   timeout          = 15
   memory_size      = 256
 
-environment {
+  environment {
     variables = {
       DYNAMODB_TABLE = aws_dynamodb_table.scan_results.name
       ENVIRONMENT    = var.environment
