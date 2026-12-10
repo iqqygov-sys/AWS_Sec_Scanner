@@ -2,7 +2,7 @@ resource "aws_apigatewayv2_api" "http_api" {
   name          = "${var.project_name}-http-api-${var.environment}"
   protocol_type = "HTTP"
 
-cors_configuration {
+  cors_configuration {
     allow_origins = ["*"]
     allow_methods = ["GET", "POST", "OPTIONS"]
     allow_headers = ["Content-Type", "Authorization"]
