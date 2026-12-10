@@ -9,7 +9,7 @@ resource "aws_dynamodb_table" "scan_results" {
 
   }
 
-  attrinute {
+  attribute {
     name = "Domain"
     type = "S"
   }

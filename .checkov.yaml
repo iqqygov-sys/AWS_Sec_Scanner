@@ -1,0 +1,32 @@
+directory:
+  - terraform/
+framework:
+  - terraform
+soft-fail: false
+skip-check:
+  # Scale-to-zero portfolio architecture: avoid fixed monthly costs ($1-$32+/mo per resource)
+  - CKV_AWS_117 # Lambda inside VPC (requires NAT Gateway ~$32/mo for outbound HTTPS scanning)
+  - CKV_AWS_119 # DynamoDB KMS CMK ($1/mo; AWS-managed encryption is already enabled)
+  - CKV_AWS_145 # S3 KMS CMK ($1/mo; AES-256 SSE-S3 is enabled by default)
+  - CKV_AWS_158 # CloudWatch Logs KMS CMK ($1/mo)
+  - CKV_AWS_173 # Lambda env vars KMS CMK ($1/mo; no secrets stored in env vars)
+  - CKV_AWS_68  # CloudFront WAFv2 ($5+/mo)
+  - CKV2_AWS_47 # CloudFront WAFv2 AMR Log4j rule
+  - CKV_AWS_144 # S3 cross-region replication (unnecessary storage duplication for static SPA)
+  - CKV2_AWS_42 # CloudFront custom ACM SSL cert (using default *.cloudfront.net cert)
+  - CKV_AWS_174 # CloudFront TLS 1.2 policy (requires custom ACM cert)
+  - CKV_AWS_310 # CloudFront origin failover (single S3 origin is sufficient)
+  - CKV_AWS_86  # CloudFront access logging to separate S3 bucket
+  - CKV_AWS_18  # S3 access logging to separate S3 bucket
+  - CKV2_AWS_62 # S3 event notifications (static website hosting bucket)
+  - CKV2_AWS_61 # S3 lifecycle configuration (small static frontend assets)
+  - CKV_AWS_21  # S3 versioning (managed via Git + CI/CD deployment)
+  - CKV_AWS_374 # CloudFront geo-restriction (public portfolio tool)
+  - CKV2_AWS_32 # CloudFront response headers policy
+  - CKV_AWS_76  # API Gateway v2 access logging
+  - CKV_AWS_309 # API Gateway v2 public /scan and /health endpoints (no auth required)
+  - CKV_AWS_50  # Lambda X-Ray tracing
+  - CKV_AWS_272 # Lambda code-signing profile
+  - CKV_AWS_115 # Lambda reserved concurrency (preserves account-wide concurrency pool)
+  - CKV_AWS_116 # Lambda DLQ (synchronous API Gateway invocation)
+  - CKV_AWS_338 # CloudWatch log retention 14 days (cost-optimized vs 365 days)

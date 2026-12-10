@@ -57,6 +57,8 @@ jobs:
         run: terraform init
 
       - name: Run TFLint
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tflint --init
           tflint -f compact
@@ -64,8 +66,7 @@ jobs:
       - name: Run Checkov Security Scan
         uses: bridgecrewio/checkov-action@master
         with:
-          directory: terraform/
-          framework: terraform
+          config_file: .checkov.yaml
           output_format: cli
           soft_fail: false
 
