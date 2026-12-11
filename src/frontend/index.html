@@ -1,21 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Serverless Security Scanner</title>
-    <style>
-        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .card { background: #1e293b; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5); max-width: 400px; width: 100%; }
-        h1 { font-size: 1.25rem; color: #38bdf8; margin-bottom: 1rem; }
-        p { color: #94a3b8; font-size: 0.875rem; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Serverless Security Scanner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .card {
+      background: #131c31;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    h1 { color: #38bdf8; font-size: 1.5rem; margin-bottom: 0.4rem; }
+    .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .form-group { display: flex; gap: 0.6rem; margin-bottom: 1.25rem; }
+    input {
+      flex: 1;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+    input:focus { outline: none; border-color: #38bdf8; }
+    button {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #0369a1; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 1rem;
+      display: none;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.9rem;
+    }
+    .row:last-child { border-bottom: none; }
+    .badge-pass { color: #4ade80; font-weight: 600; }
+    .badge-warn { color: #f87171; font-weight: 600; }
+    .footer {
+      margin-top: 1.25rem;
+      font-size: 0.78rem;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-    <div class="card">
-        <h1>🔒 Security Scanner Dashboard</h1>
-        <p>Infrastructure provisioned successfully via Terraform.</p>
+  <div class="card">
+    <h1>🔒 Security Scanner Dashboard</h1>
+    <p class="subtitle">Serverless Domain Security Audit • CloudFront + API Gateway + Lambda + DynamoDB</p>
+
+    <div class="form-group">
+      <input type="text" id="domainInput" placeholder="Enter domain (e.g., example.com)" value="example.com" />
+      <button id="scanBtn" onclick="runScan()">Scan Domain</button>
     </div>
+
+    <div id="resultBox" class="result"></div>
+
+    <div class="footer">Provisioned via Terraform &amp; GitHub Actions DevSecOps Pipeline (OIDC + TFLint + Checkov)</div>
+  </div>
+
+  <script>
+    const API_BASE = "https://j92trfl5hg.execute-api.us-east-1.amazonaws.com";
+
+    async function runScan() {
+      const domain = document.getElementById("domainInput").value.trim();
+      const btn = document.getElementById("scanBtn");
+      const box = document.getElementById("resultBox");
+      if (!domain) return;
+
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+      box.style.display = "block";
+      box.innerHTML = "<div class='row'><span>Running security checks...</span></div>";
+
+      try {
+        const res = await fetch(`${API_BASE}/scan`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ domain })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Scan failed");
+
+        box.innerHTML = `
+          <div class="row"><span>Target Domain</span><strong>${data.Domain}</strong></div>
+          <div class="row"><span>Scan ID</span><code>${data.ScanId}</code></div>
+          <div class="row"><span>Status</span><span class="badge-pass">${data.Status}</span></div>
+          <div class="row"><span>Strict-Transport-Security (HSTS)</span><span class="${data.StrictTransportSecurity ? 'badge-pass' : 'badge-warn'}">${data.StrictTransportSecurity ? 'ENABLED' : 'MISSING'}</span></div>
+          <div class="row"><span>X-Content-Type-Options</span><span class="${data.XContentTypeOptions ? 'badge-pass' : 'badge-warn'}">${data.XContentTypeOptions ? 'ENABLED' : 'MISSING'}</span></div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="row"><span class="badge-warn">Error: ${err.message}</span></div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Scan Domain";
+      }
+    }
+  </script>
 </body>
 </html>
-
